@@ -522,7 +522,7 @@ runSlice('cart-receiver-and-inactive', () => {
   clickSafe(b, `${rowSelector(2)} [data-testid="cart-remove"]`);
   waitFor(b, '移除下架商品后剩 1 行', "document.querySelectorAll('[data-testid=\"cart-item\"]').length === 1");
   clickSafe(b, '[data-testid="cart-submit"]');
-  waitFor(b, '剩余在售商品提交成功跳 /orders/<id>', "location.pathname.startsWith('/orders/') && /^\\/orders\\/\\d+$/.test(location.pathname) && Boolean(document.querySelector('h1') && document.querySelector('h1').textContent.includes('订单创建成功'))");
+  waitFor(b, '剩余在售商品提交成功跳 /orders/<id>', "location.pathname.startsWith('/orders/') && /^\\/orders\\/\\d+$/.test(location.pathname) && Boolean(document.querySelector('h1') && document.querySelector('h1').textContent.includes('订单详情')) && document.body.innerText.includes('待支付')");
   assert.match(new URL(getUrl(b)).pathname, /^\/orders\/\d+$/, '跳转到新订单详情路径');
   assert.equal(dbQuery("return (await prisma.product.findUnique({ where: { id: 6 } })).stock;"), 24, '成功订单原子扣减保温杯库存 1 件');
   assert.equal(dbQuery("return prisma.cartItem.count({ where: { user: { username: 'buyer' } } });"), 0, '成功下单后清空对应购物车');
@@ -591,8 +591,8 @@ runSlice('cart-stock-banner', () => {
   clickSafe(b, '[data-testid="cart-submit"]');
   waitFor(
     b,
-    '调整数量后重新提交成功跳 /orders/<id> 且占位详情正常渲染',
-    "location.pathname.startsWith('/orders/') && /^\\/orders\\/\\d+$/.test(location.pathname) && Boolean(document.querySelector('h1') && document.querySelector('h1').textContent.includes('订单创建成功'))",
+    '调整数量后重新提交成功跳 /orders/<id> 且真实详情页正常渲染',
+    "location.pathname.startsWith('/orders/') && /^\\/orders\\/\\d+$/.test(location.pathname) && Boolean(document.querySelector('h1') && document.querySelector('h1').textContent.includes('订单详情')) && document.body.innerText.includes('待支付')",
   );
   const finalOrderId = Number(new URL(getUrl(b)).pathname.split('/').pop());
   assert.ok(Number.isInteger(finalOrderId) && finalOrderId > 0);

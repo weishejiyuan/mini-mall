@@ -1,0 +1,292 @@
+.pageHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pageHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.orderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.orderCard:hover {
+  border-color: #fb923c;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.orderNo {
+  font-weight: 800;
+  font-size: 16px;
+  color: #7c2d12;
+  font-variant-numeric: tabular-nums;
+}
+
+.orderTime {
+  margin-left: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.thumbStack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid #ffedd5;
+  background: #fff7ed;
+}
+
+.summaryText {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.totalText {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.detailHeader h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sectionTitle {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--label);
+}
+
+.itemList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fffbeb;
+  border: 1px solid var(--border);
+}
+
+.itemImage {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #fff7ed;
+  flex-shrink: 0;
+}
+
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemName {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.itemMeta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.itemSubtotal {
+  text-align: right;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px dashed #fed7aa;
+  margin: 20px 0;
+}
+
+.receiverList,
+.timelineList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.receiverRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.timelineRow {
+  margin: 0;
+  display: block;
+  font-size: 14px;
+}
+
+.receiverRow dt,
+.timelineRow dt {
+  color: var(--muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.receiverRow dd,
+.timelineRow dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalBox {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed #fed7aa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.totalLabel {
+  font-weight: 700;
+  color: var(--label);
+}
+
+.totalValue {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.backRow {
+  margin-top: 22px;
+}
+
+@media (max-width: 760px) {
+  .pageTitle {
+    font-size: 23px;
+  }
+
+  .orderCard {
+    padding: 16px;
+  }
+
+  .summaryRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .orderTime {
+    display: block;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+
+  .detailHeader h1 {
+    font-size: 22px;
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .itemRow {
+    flex-wrap: wrap;
+  }
+
+  .itemSubtotal {
+    width: 100%;
+    text-align: left;
+    padding-left: 86px;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../prisma.ts';
 import { ServiceError } from './errors.ts';
 
@@ -124,4 +125,67 @@ export async function createOrderFromCart(
   }, TX_OPTIONS);
 
   return { orderId };
+}
+
+function assertPositiveIds(userId: number, orderId: number) {
+  if (
+    !Number.isSafeInteger(userId) ||
+    userId <= 0 ||
+    !Number.isSafeInteger(orderId) ||
+    orderId <= 0
+  ) {
+    throw new ServiceError('VALIDATION', '用户 ID 或订单 ID 不合法');
+  }
+}
+
+export async function payOrderByUser(userId: number, orderId: number): Promise<void> {
+  assertPositiveIds(userId, orderId);
+  const res = await prisma.order.updateMany({
+    where: { id: orderId, userId, status: 'PENDING_PAYMENT' },
+    data: { status: 'PAID', paidAt: new Date() },
+  });
+  if (res.count !== 1) {
+    throw new ServiceError('CONFLICT', '订单状态已变化或无法支付');
+  }
+}
+
+export async function completeShippedOrder(
+  where: { id: number; userId?: number },
+  client: PrismaClient | Prisma.TransactionClient = prisma,
+): Promise<boolean> {
+  const res = await client.order.updateMany({
+    where: { ...where, status: 'SHIPPED' },
+    data: { status: 'COMPLETED', completedAt: new Date() },
+  });
+  return res.count === 1;
+}
+
+export async function confirmReceiveByUser(userId: number, orderId: number): Promise<void> {
+  assertPositiveIds(userId, orderId);
+  const ok = await completeShippedOrder({ id: orderId, userId });
+  if (!ok) {
+    throw new ServiceError('CONFLICT', '订单状态已变化，无法确认收货');
+  }
+}
+
+export async function cancelOrderByUser(userId: number, orderId: number): Promise<void> {
+  assertPositiveIds(userId, orderId);
+  await prisma.$transaction(async (tx) => {
+    const res = await tx.order.updateMany({
+      where: { id: orderId, userId, status: 'PENDING_PAYMENT' },
+      data: { status: 'CANCELLED', cancelledAt: new Date() },
+    });
+    if (res.count !== 1) {
+      throw new ServiceError('CONFLICT', '订单状态已变化，无法取消');
+    }
+
+    const items = await tx.orderItem.findMany({ where: { orderId } });
+    const sortedItems = [...items].sort((a, b) => a.productId - b.productId);
+    for (const item of sortedItems) {
+      await tx.product.update({
+        where: { id: item.productId },
+        data: { stock: { increment: item.quantity } },
+      });
+    }
+  }, TX_OPTIONS);
 }
