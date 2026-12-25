@@ -284,10 +284,17 @@ runSlice('filters', () => {
   clickSafe('[data-testid="empty-clear-all"]');
   waitFor('点击清空筛选看全部恢复 12 件', "document.querySelectorAll('[data-testid=\"product-card\"]').length === 12");
 
-  // 卡片占位加购不报错
+  // 游客点击首页「+ 加购」跳登录并携带合法单斜杠 next
   ab(['errors', '--clear']);
   clickSafe('.p-overlay-add:not(:disabled)');
-  waitFor('占位加购弹出友好提示', "document.querySelector('[data-testid=\"toast-stack\"]').textContent.includes('下一票')");
+  waitFor('游客首页点加购跳登录页', "location.pathname === '/login'");
+  const cardNext = new URL(getUrl()).searchParams.get('next');
+  assert.ok(
+    cardNext && cardNext.startsWith('/') && !cardNext.startsWith('//'),
+    `游客首页加购 next 应为站内单斜杠路径，实际 ${cardNext}`,
+  );
+  open('/');
+  waitFor('回到首页 12 件渲染', "document.querySelectorAll('[data-testid=\"product-card\"]').length === 12");
 
   assertNoOverflow('首页筛选状态 1280×800');
   console.log('切片 filters 通过 ✔');
@@ -316,11 +323,13 @@ runSlice('detail', async () => {
   waitFor('点击 - 后数量回到 1', "Number(document.querySelector('[data-testid=\"qty-value\"]').textContent.trim()) === 1");
   assert.equal(evalJs("document.querySelector('[data-testid=\"qty-minus\"]').disabled"), true, '回到 1 后「−」禁用');
 
-  // 详情占位加购可点且不报错
+  // 游客详情加购跳 /login?next=/products/1
   const detailAddDisabled = evalJs("document.querySelector('[data-testid=\"detail-add\"]').disabled");
   assert.equal(detailAddDisabled, false, '正常商品详情加购按钮可点击');
   ab(['click', '[data-testid="detail-add"]']);
-  waitFor('详情占位加购弹提示', "document.querySelector('[data-testid=\"toast-stack\"]').textContent.length > 0");
+  waitFor('游客详情点加购跳登录页且 next 指向当前详情', "location.pathname === '/login' && new URL(location.href).searchParams.get('next') === '/products/1'");
+  open('/products/1');
+  waitFor('回到详情页标题渲染', "document.querySelector('h1') && document.querySelector('h1').textContent.includes('无线蓝牙耳机')");
 
   // 图片 onError 回退到 default-product.svg
   const fallbackSrc = evalJs(`(() => {
