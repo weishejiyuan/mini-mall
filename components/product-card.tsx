@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ProductWithCategory } from '@/lib/dal/products';
 import { formatPrice } from '@/lib/format';
 import { ProductImage } from '@/components/product-image';
-import { PlaceholderAddButton } from '@/components/placeholder-add-button';
+import { AddToCartButton } from '@/components/add-to-cart-button';
 
 export function ProductCard({ product }: { product: ProductWithCategory }) {
   const detailHref = `/products/${product.id}`;
@@ -27,31 +27,13 @@ export function ProductCard({ product }: { product: ProductWithCategory }) {
         <span className="p-overlay-price" data-testid="card-price">
           {formatPrice(product.priceCents)}
         </span>
-        {!product.isActive ? (
-          <button
-            type="button"
-            className="p-overlay-add"
-            disabled
-            data-testid="card-add"
-          >
-            已下架
-          </button>
-        ) : product.stock === 0 ? (
-          <button
-            type="button"
-            className="p-overlay-add"
-            disabled
-            data-testid="card-add"
-          >
-            售罄
-          </button>
-        ) : (
-          <PlaceholderAddButton
-            className="p-overlay-add"
-            label="+ 加购"
-            dataTestId="card-add"
-          />
-        )}
+        <AddToCartButton
+          productId={product.id}
+          isActive={product.isActive}
+          stock={product.stock}
+          className="p-overlay-add"
+          dataTestId="card-add"
+        />
       </div>
       <div className="p-body">
         <div className="p-meta">
