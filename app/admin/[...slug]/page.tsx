@@ -1,6 +1,8 @@
+import { notFound } from 'next/navigation';
 import { guardAdminPage } from '@/lib/auth/guards';
 import { ForbiddenCard } from '@/components/forbidden-card';
 
+// 后台深层未知路径兜底守卫：6 个正式静态/动态页优先命中本路由之外的页面
 export default async function AdminCatchAllPage({
   params,
 }: {
@@ -11,9 +13,5 @@ export default async function AdminCatchAllPage({
   if (!access.ok) {
     return <ForbiddenCard />;
   }
-  return (
-    <main className="page-main">
-      <h1>后台管理（骨架占位，05 票完善）</h1>
-    </main>
-  );
+  notFound();
 }
