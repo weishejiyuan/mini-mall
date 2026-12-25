@@ -772,3 +772,238 @@ textarea.admin-input {
     padding: 20px 16px;
   }
 }
+
+/* 06 票：分类管理一页 CRUD */
+.admin-categories-page,
+.admin-orders-page {
+  min-width: 0;
+}
+
+.admin-category-table td {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.category-create-card {
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.category-create-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.category-create-field {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-create-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7c2d12;
+}
+
+.category-create-input {
+  width: 100%;
+  min-width: 0;
+  max-width: 360px;
+}
+
+.category-create-btn {
+  flex-shrink: 0;
+  padding: 11px 22px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.category-create-error {
+  margin-top: 8px;
+}
+
+.category-name-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.category-edit-input {
+  flex: 1 1 120px;
+  min-width: 0;
+  width: 100%;
+  max-width: 280px;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+
+.admin-btn-sm.admin-btn-solid {
+  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(234, 88, 12, 0.2);
+}
+
+.admin-btn-sm.admin-btn-solid:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+  color: #ffffff;
+}
+
+/* 06 票：后台订单状态筛选与列表 */
+.admin-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px;
+  background: #ffedd5;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.admin-status-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7c2d12;
+  background: transparent;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-status-tab:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.admin-status-tab.is-active {
+  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(234, 88, 12, 0.22);
+}
+
+.admin-orders-table {
+  table-layout: auto;
+}
+
+.admin-orders-table tbody td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: 11px 9px;
+}
+
+.admin-order-no {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-order-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.admin-order-items {
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-order-receiver {
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-order-receiver-addr {
+  color: #6b4226;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-order-time {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: #6b4226;
+  overflow-wrap: anywhere;
+}
+
+.admin-order-actions {
+  position: relative;
+  min-width: 0;
+  border-radius: 12px;
+}
+
+.admin-order-cell-hint {
+  color: #a68a76;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .category-create-card {
+    padding: 16px 14px;
+  }
+
+  .category-create-field {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .category-create-input {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .category-create-btn {
+    width: 100%;
+  }
+
+  .category-edit-input {
+    flex: 1 1 0;
+    max-width: 100%;
+    font-size: 12.5px;
+    padding: 7px 8px;
+  }
+
+  .admin-orders-table tbody td {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-order-items,
+  .admin-order-receiver,
+  .admin-cell-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+  }
+
+  .admin-order-actions {
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+}
