@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { logoutAction } from '@/app/actions/auth';
 
 export type TopBarUser = {
   username: string;
@@ -82,9 +83,20 @@ export function TopBar({ user, cartCount }: TopBarProps) {
 
         <div className="top-actions">
           {user ? (
-            <span className="top-user-name" title={user.username}>
-              你好，{user.username}
-            </span>
+            <div className="top-auth-user desktop-auth">
+              <span className="top-user-name" title={user.username}>
+                你好，{user.username}
+              </span>
+              <form action={logoutAction} style={{ display: 'flex' }}>
+                <button
+                  type="submit"
+                  className="logout-btn"
+                  data-testid="logout-button"
+                >
+                  退出
+                </button>
+              </form>
+            </div>
           ) : (
             <div className="top-auth desktop-auth">
               <Link href="/login" className="top-auth-link">
@@ -98,8 +110,8 @@ export function TopBar({ user, cartCount }: TopBarProps) {
 
           <Link href="/cart" className="cart-link" aria-label="购物车">
             <CartIcon />
-            {cartCount !== undefined && cartCount > 0 ? (
-              <span className="cart-badge">{cartCount}</span>
+            {user && cartCount !== undefined && cartCount > 0 ? (
+              <span className="cart-badge" data-testid="cart-badge">{cartCount}</span>
             ) : null}
           </Link>
 
@@ -152,9 +164,20 @@ export function TopBar({ user, cartCount }: TopBarProps) {
                 购物车
               </Link>
               {user ? (
-                <div className="m-tile" title={user.username}>
-                  你好，{user.username}
-                </div>
+                <>
+                  <div className="m-tile" title={user.username}>
+                    你好，{user.username}
+                  </div>
+                  <form action={logoutAction} style={{ display: 'contents' }}>
+                    <button
+                      type="submit"
+                      className="m-tile m-tile-btn"
+                      data-testid="mobile-logout-button"
+                    >
+                      退出
+                    </button>
+                  </form>
+                </>
               ) : (
                 <>
                   <Link
