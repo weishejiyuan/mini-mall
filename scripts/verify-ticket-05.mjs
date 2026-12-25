@@ -305,7 +305,7 @@ runSlice('guards', () => {
   open(guest, '/login', "Boolean(document.querySelector('input[name=username]'))");
   clearCookies(guest);
 
-  for (const path of ['/admin', '/admin/products', '/admin/products/new', '/admin/products/1/edit', '/admin/categories', '/admin/orders']) {
+  for (const path of ['/admin', '/admin/products', '/admin/products/new', '/admin/products/1/edit', '/admin/categories', '/admin/orders', '/admin/foo/bar']) {
     open(guest, path);
     waitFor(guest, `游客访问 ${path} 跳转登录`, "location.pathname === '/login'");
     const u = new URL(getUrl(guest));
@@ -333,7 +333,7 @@ runSlice('guards', () => {
   // 普通买家页面 403 无泄露 + fetch 403
   const buyer = SESSIONS.buyer;
   loginFresh(buyer, 'buyer', '123456', 'buyer');
-  for (const path of ['/admin/products', '/admin/products/new', '/admin', '/admin/orders']) {
+  for (const path of ['/admin/products', '/admin/products/new', '/admin', '/admin/orders', '/admin/foo/bar']) {
     open(buyer, path, "Boolean(document.querySelector('[data-testid=\"status-card-403\"]'))");
     const check = evalJs(buyer, `(() => {
       const text = document.body.innerText;
@@ -399,6 +399,14 @@ runSlice('guards', () => {
   assert.equal(adminHttpChecks.badPrice.status, 400, '价格 19.999 校验失败应 400');
   assert.equal(typeof adminHttpChecks.badPrice.body.fieldErrors?.priceYuan, 'string', '400 应带 fieldErrors.priceYuan');
   assert.ok(!String(adminHttpChecks.missingRecord.body.message).includes('Prisma'), '错误响应不得泄露 Prisma 原始报错');
+
+  // 保留 catch-all 兜底：ADMIN 访问未匹配的 /admin/foo/bar 返回真实 HTTP 404 友好页（无堆栈），真实子路由不受影响
+  const adminUnknownStatus = evalJs(admin, `(async () => { const r = await fetch('/admin/foo/bar'); return r.status; })()`);
+  assert.equal(adminUnknownStatus, 404, 'ADMIN 访问未匹配的 /admin/foo/bar 应返回 HTTP 404');
+  open(admin, '/admin/foo/bar', "document.body.innerText.includes('404')");
+  const adminUnknownText = String(evalJs(admin, 'document.body.innerText'));
+  assert.ok(!adminUnknownText.includes('PrismaClient') && !adminUnknownText.includes('Error: '), 'ADMIN 404 页不得含堆栈');
+  assert.ok(evalJs(admin, `Boolean(document.querySelector('[data-testid="admin-sidebar"]'))`), 'ADMIN 404 兜底页在后台骨架内展示');
 
   assert.deepEqual(runtimeErrors(admin), [], 'guards admin 无 JS 报错');
   console.log('切片 guards 通过 ✔');

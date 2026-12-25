@@ -411,7 +411,7 @@ runSlice('admin-guard', () => {
   assert.equal(evalJs(buyer, "Boolean(document.querySelector('a[href=\"/admin\"]'))"), false, 'buyer 页面任何位置都不应有 /admin 链接');
 
   // 4. CUSTOMER 直接访问任意 /admin 路径 -> 403 全幅卡，无侧边栏/敏感数据/演示切换按钮
-  for (const path of ['/admin', '/admin/products', '/admin/products/new']) {
+  for (const path of ['/admin', '/admin/products', '/admin/products/new', '/admin/foo/bar']) {
     open(buyer, path, "Boolean(document.querySelector('[data-testid=\"status-card-403\"]'))");
     assert.equal(new URL(getUrl(buyer)).pathname, path, `CUSTOMER 访问 ${path} 应停留在原路径展示 403 卡`);
     const check = evalJs(buyer, `(() => {
