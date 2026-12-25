@@ -244,6 +244,8 @@ runSlice('login', () => {
   ab(s, ['errors', '--clear']);
   open(s, '/login', "Boolean(document.querySelector('input[name=username]'))");
   clearCookies(s);
+  // 独立保证空购物车前置条件，避免前序验收脚本遗留购物车数据影响角标断言
+  dbQuery("await prisma.cartItem.deleteMany({ where: { user: { username: 'buyer' } } }); return true;");
   open(s, '/login', "Boolean(document.querySelector('input[name=username]'))");
 
   // 空字段 -> 顶部警示卡「请输入用户名和密码」
