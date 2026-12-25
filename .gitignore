@@ -1,0 +1,15 @@
+.scratch/
+.workbuddy/
+node_modules/
+.next/
+out/
+build/
+.env
+.env*.local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+prisma/dev.db*
+next-env.d.ts
+*.tsbuildinfo
