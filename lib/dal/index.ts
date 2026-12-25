@@ -9,6 +9,7 @@ export type {
 } from './products';
 export { getAdminOverviewCounts } from './admin';
 export type { AdminOverviewCounts } from './admin';
+export { listAdminProducts, getAdminProductById, listAdminCategories } from './admin';
 export { getCartCountForUser, getCartForUser } from './cart';
 export type { CartItemWithProduct, CartRow, CartSummary } from './cart';
 export { getMyOrders, getOrderDetailForUser } from './order';
