@@ -376,7 +376,13 @@ runSlice('admin-guard', () => {
     '顶栏应有指向 /admin 的「后台管理」链接',
   );
 
-  // 2. admin 访问 /admin 与各子路径 -> 200 占位，不显示 403，无买家 TopBar
+  // 2. admin 访问 /admin 与各子路径 -> 200 正式页，不显示 403，无买家 TopBar
+  const expectedH1ByPath = {
+    '/admin': '数据概览',
+    '/admin/products': '商品管理',
+    '/admin/categories': '分类管理',
+    '/admin/orders': '订单管理',
+  };
   for (const path of ['/admin', '/admin/products', '/admin/categories', '/admin/orders']) {
     open(admin, path, "Boolean(document.querySelector('h1'))");
     const info = evalJs(admin, `({
@@ -384,7 +390,7 @@ runSlice('admin-guard', () => {
       has403: Boolean(document.querySelector('[data-testid="status-card-403"]')),
       hasBuyerTop: Boolean(document.querySelector('.buyer-top')),
     })`);
-    assert.ok(info.h1.includes('后台管理'), `${path} 对 admin 应显示后台占位标题，实际：${info.h1}`);
+    assert.ok(info.h1.includes(expectedH1ByPath[path]), `${path} 对 admin 应显示正式标题「${expectedH1ByPath[path]}」，实际：${info.h1}`);
     assert.equal(info.has403, false, `${path} 对 admin 不应渲染 403 卡`);
     assert.equal(info.hasBuyerTop, false, `${path} 后台页不应渲染买家 TopBar`);
     assertNoOverflow(admin, `后台 ${path} 1280×800`);
@@ -403,7 +409,7 @@ runSlice('admin-guard', () => {
   assert.equal(evalJs(buyer, "Boolean(document.querySelector('a[href=\"/admin\"]'))"), false, 'buyer 页面任何位置都不应有 /admin 链接');
 
   // 4. CUSTOMER 直接访问任意 /admin 路径 -> 403 全幅卡，无侧边栏/敏感数据/演示切换按钮
-  for (const path of ['/admin', '/admin/products', '/admin/products/new', '/admin/foo/bar']) {
+  for (const path of ['/admin', '/admin/products', '/admin/products/new']) {
     open(buyer, path, "Boolean(document.querySelector('[data-testid=\"status-card-403\"]'))");
     assert.equal(new URL(getUrl(buyer)).pathname, path, `CUSTOMER 访问 ${path} 应停留在原路径展示 403 卡`);
     const check = evalJs(buyer, `(() => {

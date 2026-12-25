@@ -30,22 +30,8 @@ export async function guardAdminPage(currentPath: string): Promise<AdminPageAcce
   return { ok: true, user };
 }
 
-export class AdminAccessError extends Error {
-  readonly code = 'FORBIDDEN' as const;
-  constructor(message = '无权限执行此操作') {
-    super(message);
-    this.name = 'AdminAccessError';
-  }
-}
-
-// 后台 DAL / Service 纯函数首行角色断言兜底（不依赖 next/headers）
-export function assertAdminRole(
-  user: SafeUser | null | undefined,
-): asserts user is SafeUser & { role: 'ADMIN' } {
-  if (!user || user.role !== 'ADMIN') {
-    throw new AdminAccessError();
-  }
-}
+// 纯函数已抽取到 ./admin-role.ts，此处保持原有导出不变
+export { AdminAccessError, assertAdminRole } from './admin-role';
 
 // 供后台 Server Action 调用：返回统一结构，不跳转
 export async function checkAdminForAction(): Promise<
