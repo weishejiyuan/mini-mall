@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation';
 import { getProductById } from '@/lib/dal/products';
 import { parsePositiveInt } from '@/lib/home-params';
 import { formatPrice } from '@/lib/format';
+import { getCurrentUser } from '@/lib/auth/session';
 import { ProductImage } from '@/components/product-image';
-import { QuantityStepper } from '@/components/quantity-stepper';
-import { PlaceholderAddButton } from '@/components/placeholder-add-button';
+import { DetailAddPanel } from '@/components/detail-add-panel';
 
 export default async function ProductDetailPage({
   params,
@@ -22,13 +22,7 @@ export default async function ProductDetailPage({
   if (!product) {
     notFound();
   }
-
-  const buyDisabled = !product.isActive || product.stock === 0;
-  const buttonLabel = !product.isActive
-    ? '已下架'
-    : product.stock === 0
-      ? '已售罄'
-      : '加入购物车';
+  const user = await getCurrentUser();
 
   return (
     <main className="page-main">
@@ -73,26 +67,14 @@ export default async function ProductDetailPage({
             {product.description || '暂无商品描述'}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 22 }}>
-            <span style={{ fontWeight: 700, color: '#7c2d12' }}>数量</span>
-            <QuantityStepper
-              initialQuantity={1}
-              maxQuantity={product.isActive && product.stock > 0 ? product.stock : undefined}
-            />
-          </div>
+          <DetailAddPanel
+            productId={product.id}
+            isActive={product.isActive}
+            stock={product.stock}
+            isLoggedIn={Boolean(user)}
+          />
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            {buyDisabled ? (
-              <button type="button" className="btn btn-primary" disabled data-testid="detail-add">
-                {buttonLabel}
-              </button>
-            ) : (
-              <PlaceholderAddButton
-                className="btn btn-primary"
-                label={buttonLabel}
-                dataTestId="detail-add"
-              />
-            )}
+          <div style={{ marginTop: 14 }}>
             <Link href="/" className="btn btn-outline">
               返回商城首页
             </Link>

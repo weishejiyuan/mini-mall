@@ -285,7 +285,7 @@ runSlice('login', () => {
   assert.ok(!buyerTop.includes('后台管理'), 'CUSTOMER 顶栏不得出现「后台管理」');
   assert.ok(buyerTop.includes('退出'), '登录后顶栏应有「退出」按钮');
   assert.equal(evalJs(s, "Boolean(document.querySelector('.top-auth a[href=\"/login\"]'))"), false, '登录后桌面不显示「登录」链接');
-  assert.equal(evalJs(s, "Boolean(document.querySelector('.cart-badge'))"), false, '未传购物车数量时不显示数字角标');
+  assert.equal(evalJs(s, "Boolean(document.querySelector('.cart-badge'))"), false, '空购物车时不显示数字角标');
   assert.equal(evalJs(s, "document.cookie.includes('mini_mall_session')"), false, 'httpOnly Cookie 不应被 document.cookie 读取');
 
   // 已登录访问 /login 或 /register -> 回 /
@@ -621,7 +621,7 @@ runSlice('session', () => {
   assert.ok(dbSessionBStill, 'A 退出不得删除 B 的 Session 行');
 
   // 4. 持久化与受保护页正常访问
-  open(b, '/cart', "document.body.innerText.includes('购物车（下一票开放）')");
+  open(b, '/cart', "Boolean(document.querySelector('h1') && document.querySelector('h1').textContent.includes('购物车'))");
   open(b, '/orders', "document.querySelector('h1')?.textContent.includes('我的订单')");
 
   // 5. 过期 Session 自动删行并视为未登录
