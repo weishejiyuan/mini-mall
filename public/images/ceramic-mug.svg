@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 840" width="800" height="840" role="img" aria-label="北欧陶瓷马克杯">
+  <defs>
+    <linearGradient id="bg-ceramic-mug" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1db"/>
+      <stop offset="1" stop-color="#ffd8ad"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="840" fill="url(#bg-ceramic-mug)"/>
+  <circle cx="130" cy="130" r="86" fill="#ffffff" opacity=".28"/>
+  <circle cx="690" cy="170" r="54" fill="#fb923c" opacity=".16"/>
+  <circle cx="668" cy="706" r="102" fill="#ffffff" opacity=".3"/>
+  <path d="M86 704 L102 738 L136 754 L102 770 L86 804 L70 770 L36 754 L70 738 Z" fill="#ffffff" opacity=".65"/>
+  
+    <ellipse cx="405" cy="628" rx="200" ry="34" fill="#ea580c" opacity=".16"/>
+    <path d="M518 370 H565 C628 370 640 515 565 525 H515" fill="none" stroke="#c2410c" stroke-width="34" stroke-linecap="round"/>
+    <path d="M518 370 H565 C628 370 640 515 565 525 H515" fill="none" stroke="#fff7ed" stroke-width="16" stroke-linecap="round"/>
+    <path d="M280 310 H530 L512 565 C508 608 475 628 405 628 C335 628 302 608 298 565 Z" fill="#fff7ed" stroke="#ea580c" stroke-width="8"/>
+    <ellipse cx="405" cy="312" rx="125" ry="26" fill="#6b2d12"/>
+    <ellipse cx="405" cy="310" rx="108" ry="18" fill="#8a3b16"/>
+    <circle cx="385" cy="455" r="52" fill="#fb923c"/>
+    <path d="M362 470 Q385 432 410 470" fill="none" stroke="#fff7ed" stroke-width="8" stroke-linecap="round"/>
+    <path d="M355 240 Q335 205 360 175 M405 235 Q385 195 410 165 M455 240 Q435 205 460 175" fill="none" stroke="#fdba74" stroke-width="10" stroke-linecap="round"/>
+  <rect x="36" y="34" width="12" height="44" rx="6" fill="#ea580c" opacity=".75"/>
+</svg>
