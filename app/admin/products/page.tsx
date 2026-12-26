@@ -6,6 +6,13 @@ import { formatPrice } from '@/lib/format';
 import { listCategories } from '@/lib/dal/products';
 import { listAdminProducts } from '@/lib/dal/admin';
 import { DeleteProductButton } from '@/components/admin/delete-product-button';
+import {
+  BatchSelectionProvider,
+  BatchRowCheckbox,
+  BatchTableRow,
+  BatchTableWrapper,
+} from '@/components/admin/batch-selection';
+import { BatchActionBar, BatchHeaderCheckbox } from '@/components/admin/batch-action-bar';
 
 function firstString(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? '' : value ?? '';
@@ -77,62 +84,76 @@ export default async function AdminProductsPage({
         </Link>
       </form>
 
-      <table className="admin-table" data-testid="admin-products-table">
-        <thead>
-          <tr>
-            <th>小图</th>
-            <th>名称</th>
-            <th>分类</th>
-            <th>价格</th>
-            <th>库存</th>
-            <th>上架状态</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr key={product.id} data-testid="admin-product-row" data-product-id={product.id}>
-              <td data-label="小图">
-                <ProductImage
-                  src={product.imageUrl}
-                  alt={product.name}
-                  className="admin-thumb"
-                  loading="eager"
-                />
-              </td>
-              <td data-label="名称">
-                <span className="admin-prod-name">{product.name}</span>
-              </td>
-              <td data-label="分类">{product.category?.name ?? '—'}</td>
-              <td data-label="价格">
-                <span className="price-num admin-price">{formatPrice(product.priceCents)}</span>
-              </td>
-              <td data-label="库存">{product.stock}</td>
-              <td data-label="上架状态">
-                <span className={`admin-status-pill ${product.isActive ? 'is-active' : 'is-inactive'}`}>
-                  {product.isActive ? '已上架' : '已下架'}
-                </span>
-              </td>
-              <td data-label="操作">
-                <div className="admin-row-actions">
-                  <Link
-                    href={`/admin/products/${product.id}/edit`}
-                    className="admin-btn-sm admin-btn-edit"
-                    data-testid="edit-product-link"
-                  >
-                    编辑
-                  </Link>
-                  <DeleteProductButton id={product.id} name={product.name} />
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <BatchSelectionProvider
+        viewIds={products.map((product) => product.id)}
+        filterKey={`${q}|${categoryId ?? ''}`}
+      >
+        <BatchActionBar entity="products" />
+        <BatchTableWrapper>
+          <table className="admin-table" data-testid="admin-products-table">
+            <thead>
+              <tr>
+                <th className="batch-check-cell">
+                  <BatchHeaderCheckbox />
+                </th>
+                <th>小图</th>
+                <th>名称</th>
+                <th>分类</th>
+                <th>价格</th>
+                <th>库存</th>
+                <th>上架状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((product) => (
+                <BatchTableRow key={product.id} id={product.id} data-testid="admin-product-row" data-product-id={product.id}>
+                  <td data-label="勾选" className="batch-check-cell">
+                    <BatchRowCheckbox id={product.id} />
+                  </td>
+                  <td data-label="小图">
+                    <ProductImage
+                      src={product.imageUrl}
+                      alt={product.name}
+                      className="admin-thumb"
+                      loading="eager"
+                    />
+                  </td>
+                  <td data-label="名称">
+                    <span className="admin-prod-name">{product.name}</span>
+                  </td>
+                  <td data-label="分类">{product.category?.name ?? '—'}</td>
+                  <td data-label="价格">
+                    <span className="price-num admin-price">{formatPrice(product.priceCents)}</span>
+                  </td>
+                  <td data-label="库存">{product.stock}</td>
+                  <td data-label="上架状态">
+                    <span className={`admin-status-pill ${product.isActive ? 'is-active' : 'is-inactive'}`}>
+                      {product.isActive ? '已上架' : '已下架'}
+                    </span>
+                  </td>
+                  <td data-label="操作">
+                    <div className="admin-row-actions">
+                      <Link
+                        href={`/admin/products/${product.id}/edit`}
+                        className="admin-btn-sm admin-btn-edit"
+                        data-testid="edit-product-link"
+                      >
+                        编辑
+                      </Link>
+                      <DeleteProductButton id={product.id} name={product.name} />
+                    </div>
+                  </td>
+                </BatchTableRow>
+              ))}
+            </tbody>
+          </table>
+        </BatchTableWrapper>
 
-      {products.length === 0 ? (
-        <p className="admin-empty-hint">没有符合条件的商品，试试重置筛选条件。</p>
-      ) : null}
+        {products.length === 0 ? (
+          <p className="admin-empty-hint">没有符合条件的商品，试试重置筛选条件。</p>
+        ) : null}
+      </BatchSelectionProvider>
     </div>
   );
 }
