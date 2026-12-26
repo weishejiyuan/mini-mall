@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { LoadingOverlay } from '@/components/ui/loading-overlay';
-import { formatCentsToPriceYuan } from '@/lib/services/pricing.ts';
+import { formatCentsToPriceYuan } from '@/lib/format';
 
 export type ProductFormInitialValues = {
   name: string;

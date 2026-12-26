@@ -349,6 +349,74 @@ test('价格与名称快照：下单按当时商品价/名落快照，之后改�
   assert.equal(after?.items[0].priceCents, 2550);
 });
 
+test('购物车服务纯业务边界：非法 ID/数量文案、累加库存拦截、下架拦截与删除行', async () => {
+  const cartMod = await import('../lib/services/cart.ts');
+  const active = await makeProduct({ name: '加购测试商品', priceCents: 1990, stock: 3 });
+  const inactive = await makeProduct({ name: '加购下架商品', priceCents: 990, stock: 5, isActive: false });
+  const buyer = await createBuyerWithCart([]);
+  const stranger = await createBuyerWithCart([]);
+
+  await assert.rejects(
+    cartMod.addToCart({ userId: buyer.id, productId: 0, quantity: 1 }),
+    (err: unknown) =>
+      err instanceof ServiceError && err.code === 'VALIDATION' && err.message === '商品 ID 不合法',
+  );
+  await assert.rejects(
+    cartMod.addToCart({ userId: buyer.id, productId: active.id, quantity: 0 }),
+    (err: unknown) =>
+      err instanceof ServiceError &&
+      err.code === 'VALIDATION' &&
+      err.message === '加购数量须为不小于 1 的整数',
+  );
+  await assert.rejects(
+    cartMod.updateCartQuantity({ userId: buyer.id, productId: active.id, quantity: 0 }),
+    (err: unknown) =>
+      err instanceof ServiceError && err.code === 'VALIDATION' && err.message === '数量至少为 1',
+  );
+  await assert.rejects(
+    cartMod.removeCartItem({ userId: buyer.id, productId: -1 }),
+    (err: unknown) =>
+      err instanceof ServiceError && err.code === 'VALIDATION' && err.message === '商品 ID 不合法',
+  );
+  await assert.rejects(
+    cartMod.addToCart({ userId: buyer.id, productId: inactive.id, quantity: 1 }),
+    (err: unknown) => err instanceof ServiceError && err.code === 'INACTIVE',
+  );
+
+  await cartMod.addToCart({ userId: buyer.id, productId: active.id, quantity: 2 });
+  await cartMod.addToCart({ userId: buyer.id, productId: active.id, quantity: 1 });
+  assert.equal(
+    (await prisma.cartItem.findUnique({ where: { userId_productId: { userId: buyer.id, productId: active.id } } }))?.quantity,
+    3,
+  );
+  await assert.rejects(
+    cartMod.addToCart({ userId: buyer.id, productId: active.id, quantity: 1 }),
+    (err: unknown) => err instanceof ServiceError && err.code === 'STOCK' && err.message === '库存不足，当前仅剩 3 件',
+  );
+  await assert.rejects(
+    cartMod.updateCartQuantity({ userId: buyer.id, productId: active.id, quantity: 4 }),
+    (err: unknown) => err instanceof ServiceError && err.code === 'STOCK',
+  );
+  await assert.rejects(
+    cartMod.updateCartQuantity({ userId: stranger.id, productId: active.id, quantity: 1 }),
+    (err: unknown) => err instanceof ServiceError && err.code === 'CONFLICT' && err.message === '购物车中不存在该商品',
+  );
+
+  await cartMod.updateCartQuantity({ userId: buyer.id, productId: active.id, quantity: 2 });
+  assert.equal(
+    (await prisma.cartItem.findUnique({ where: { userId_productId: { userId: buyer.id, productId: active.id } } }))?.quantity,
+    2,
+  );
+  await prisma.product.update({ where: { id: active.id }, data: { isActive: false } });
+  await assert.rejects(
+    cartMod.updateCartQuantity({ userId: buyer.id, productId: active.id, quantity: 1 }),
+    (err: unknown) => err instanceof ServiceError && err.code === 'INACTIVE',
+  );
+
+  await cartMod.removeCartItem({ userId: buyer.id, productId: active.id });
+  assert.equal(await prisma.cartItem.count({ where: { userId: buyer.id } }), 0);
+});
+
 test('跨用户隔离：结算只清本人本次结算商品购物车行，不动其他买家购物车', async () => {
   const p1 = await makeProduct({ name: '共享商品A', priceCents: 1000, stock: 50 });
   const p2 = await makeProduct({ name: '共享商品B', priceCents: 2000, stock: 50 });

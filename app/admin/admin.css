@@ -432,6 +432,25 @@
   flex-wrap: wrap;
 }
 
+.delete-product-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: 10px;
+}
+
+.delete-product-anchor.is-pending {
+  min-width: 150px;
+  min-height: 88px;
+}
+
+.delete-product-anchor .load-cover {
+  border-radius: 10px;
+  z-index: 30;
+}
+
 .admin-btn-sm {
   display: inline-flex;
   align-items: center;

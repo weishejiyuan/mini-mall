@@ -14,7 +14,7 @@ export default async function CartPage() {
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>购物车</h1>
         {cart.items.length > 0 ? (
-          <p className={styles.pageHint}>共 {cart.totalQuantity} 件商品 · 库存充足可一键结算</p>
+          <p className={styles.pageHint}>共 {cart.totalQuantity} 件商品</p>
         ) : null}
       </div>
 

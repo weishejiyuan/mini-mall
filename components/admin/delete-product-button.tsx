@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/toast';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 
 export function DeleteProductButton({ id, name }: { id: number; name: string }) {
   const router = useRouter();
@@ -32,15 +33,18 @@ export function DeleteProductButton({ id, name }: { id: number; name: string }) 
   }
 
   return (
-    <button
-      type="button"
-      className="admin-btn-sm admin-btn-danger"
-      onClick={handleDelete}
-      disabled={isPending}
-      data-testid="delete-product-btn"
-      aria-busy={isPending}
-    >
-      {isPending ? '删除中…' : '删除'}
-    </button>
+    <span className={`delete-product-anchor${isPending ? ' is-pending' : ''}`}>
+      {isPending ? <LoadingOverlay /> : null}
+      <button
+        type="button"
+        className="admin-btn-sm admin-btn-danger"
+        onClick={handleDelete}
+        disabled={isPending}
+        data-testid="delete-product-btn"
+        aria-busy={isPending}
+      >
+        {isPending ? '删除中…' : '删除'}
+      </button>
+    </span>
   );
 }

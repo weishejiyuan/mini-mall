@@ -32,13 +32,3 @@ export async function guardAdminPage(currentPath: string): Promise<AdminPageAcce
 
 // 纯函数已抽取到 ./admin-role.ts，此处保持原有导出不变
 export { AdminAccessError, assertAdminRole } from './admin-role';
-
-// 供后台 Server Action 调用：返回统一结构，不跳转
-export async function checkAdminForAction(): Promise<
-  { ok: true; user: SafeUser } | { ok: false; message: string }
-> {
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, message: '请先登录后再操作' };
-  if (user.role !== 'ADMIN') return { ok: false, message: '无权限执行此操作' };
-  return { ok: true, user };
-}

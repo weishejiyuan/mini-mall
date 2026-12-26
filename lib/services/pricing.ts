@@ -36,10 +36,5 @@ export function parsePriceYuanToCents(input: unknown): number {
   return cents;
 }
 
-// 分整数 -> 元字符串（预填编辑表单用，避免浮点误差）
-export function formatCentsToPriceYuan(priceCents: number): string {
-  const cents = Math.trunc(priceCents);
-  const yuan = Math.floor(cents / 100);
-  const rest = String(cents % 100).padStart(2, '0');
-  return `${yuan}.${rest}`;
-}
+// 分整数 -> 元字符串已移至纯格式化模块，此处保留导出名兼容既有引用
+export { formatCentsToPriceYuan } from '../format.ts';

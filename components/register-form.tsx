@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { registerAction, type AuthActionState } from '@/app/actions/auth';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 
 export function RegisterForm() {
   const [state, formAction, isPending] = useActionState<AuthActionState | null, FormData>(
@@ -14,6 +15,7 @@ export function RegisterForm() {
 
   return (
     <form action={formAction} className="auth-form" noValidate>
+      {isPending ? <LoadingOverlay /> : null}
       {warningMessage ? (
         <div className="auth-warning" role="alert" data-testid="auth-warning">
           {warningMessage}
@@ -75,6 +77,7 @@ export function RegisterForm() {
         type="submit"
         className="btn btn-primary auth-submit"
         disabled={isPending}
+        aria-busy={isPending}
         data-testid="auth-submit"
       >
         {isPending ? '正在注册…' : '注册'}

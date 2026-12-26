@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../prisma.ts';
 import { ServiceError } from './errors.ts';
+import { TX_OPTIONS } from './tx-options.ts';
 
 export type CreateOrderInput = {
   userId: number;
@@ -12,8 +13,6 @@ export type CreateOrderInput = {
 export type CreateOrderResult = {
   orderId: number;
 };
-
-const TX_OPTIONS = { maxWait: 15000, timeout: 20000 };
 
 function normalizeReceiver(input: CreateOrderInput) {
   const receiverName = String(input.receiverName ?? '').trim();
@@ -140,13 +139,15 @@ function assertPositiveIds(userId: number, orderId: number) {
 
 export async function payOrderByUser(userId: number, orderId: number): Promise<void> {
   assertPositiveIds(userId, orderId);
-  const res = await prisma.order.updateMany({
-    where: { id: orderId, userId, status: 'PENDING_PAYMENT' },
-    data: { status: 'PAID', paidAt: new Date() },
-  });
-  if (res.count !== 1) {
-    throw new ServiceError('CONFLICT', '订单状态已变化或无法支付');
-  }
+  await prisma.$transaction(async (tx) => {
+    const res = await tx.order.updateMany({
+      where: { id: orderId, userId, status: 'PENDING_PAYMENT' },
+      data: { status: 'PAID', paidAt: new Date() },
+    });
+    if (res.count !== 1) {
+      throw new ServiceError('CONFLICT', '订单状态已变化或无法支付');
+    }
+  }, TX_OPTIONS);
 }
 
 export async function completeShippedOrder(
@@ -162,10 +163,12 @@ export async function completeShippedOrder(
 
 export async function confirmReceiveByUser(userId: number, orderId: number): Promise<void> {
   assertPositiveIds(userId, orderId);
-  const ok = await completeShippedOrder({ id: orderId, userId });
-  if (!ok) {
-    throw new ServiceError('CONFLICT', '订单状态已变化，无法确认收货');
-  }
+  await prisma.$transaction(async (tx) => {
+    const ok = await completeShippedOrder({ id: orderId, userId }, tx);
+    if (!ok) {
+      throw new ServiceError('CONFLICT', '订单状态已变化，无法确认收货');
+    }
+  }, TX_OPTIONS);
 }
 
 export async function cancelOrderByUser(userId: number, orderId: number): Promise<void> {
@@ -182,10 +185,13 @@ export async function cancelOrderByUser(userId: number, orderId: number): Promis
     const items = await tx.orderItem.findMany({ where: { orderId } });
     const sortedItems = [...items].sort((a, b) => a.productId - b.productId);
     for (const item of sortedItems) {
-      await tx.product.update({
+      const updated = await tx.product.updateMany({
         where: { id: item.productId },
         data: { stock: { increment: item.quantity } },
       });
+      if (updated.count !== 1) {
+        throw new ServiceError('CONFLICT', '商品不存在，无法取消订单');
+      }
     }
   }, TX_OPTIONS);
 }

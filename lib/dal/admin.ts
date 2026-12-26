@@ -75,8 +75,6 @@ export type AdminCategoryWithCount = {
   productCount: number;
 };
 
-export const ADMIN_ORDER_STATUS_FILTERS = ORDER_STATUSES;
-
 export type AdminOrderListItem = Prisma.OrderGetPayload<{
   include: {
     user: { select: { username: true } };

@@ -134,6 +134,8 @@ test('ids 校验边界：空数组/201 个/非数组/0/负数/非整数/字符�
     ['1'],
     [NaN],
     [Infinity],
+    [1e20],
+    [Number.MAX_SAFE_INTEGER + 1],
     [prodA.id, -5],
     Array.from({ length: 201 }, (_, i) => 10000 + i),
   ];
@@ -153,6 +155,14 @@ test('ids 校验边界：空数组/201 个/非数组/0/负数/非整数/字符�
       const afterSnap = await captureDbSnapshot();
       assert.equal(afterSnap, beforeSnap, `${fnName} 非法入参不得产生任何数据库写入`);
     }
+  }
+
+  // 直接校验 validateBatchIds 明确拒绝超出安全整数范围的 ID（避免进入 Prisma 变 500）
+  for (const unsafe of [[1e20], [Number.MAX_SAFE_INTEGER + 1]]) {
+    assert.throws(
+      () => batchMod.validateBatchIds(unsafe),
+      (err: any) => err instanceof AdminServiceError && err.code === 'VALIDATION',
+    );
   }
 
   // 闭区间上限 200 个原始 ID（全为不同 ID，含大量不存在 ID）允许执行

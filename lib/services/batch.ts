@@ -3,6 +3,7 @@ import { assertAdminRole } from '../auth/admin-role.ts';
 import { ORDER_STATUS_META } from '../order-status.ts';
 import type { OrderStatus } from '../constants.ts';
 import { AdminServiceError } from './admin-error.ts';
+import { TX_OPTIONS } from './tx-options.ts';
 
 export type BatchActor = { id: number; role: string } | null | undefined;
 
@@ -20,7 +21,7 @@ export function validateBatchIds(input: unknown): number[] {
     !Array.isArray(input) ||
     input.length < 1 ||
     input.length > 200 ||
-    !input.every((x) => Number.isInteger(x) && x > 0)
+    !input.every((x) => Number.isSafeInteger(x) && x > 0)
   ) {
     throw new AdminServiceError('VALIDATION', BATCH_IDS_MESSAGE);
   }
@@ -61,7 +62,7 @@ async function runProductShelfBatch(
       skippedCount: failed.length,
       failed,
     };
-  }, { maxWait: 15000, timeout: 20000 });
+  }, TX_OPTIONS);
 }
 
 export async function batchOnShelfProducts(
@@ -107,38 +108,38 @@ async function runOrderTransitionBatch(
     const snapshotMap = new Map<number, string>(existing.map((row) => [row.id, row.status]));
     const eligibleIds = uniqueIds.filter((id) => snapshotMap.get(id) === config.fromStatus);
 
-    // ② 带前置状态的 updateMany 原子更新兜底并发，只改命中的订单，绝不覆盖他人已写的 shippedAt
-    let updatedCount = 0;
-    if (eligibleIds.length > 0) {
+    // ② 仅对快照中符合前置状态的订单逐个执行带 status 条件的原子 updateMany，
+    //    仅 count === 1 才计为成功；同批共享同一时间戳，绝不覆盖他人已写的 shippedAt/completedAt
+    const now = new Date();
+    const succeededSet = new Set<number>();
+    for (const id of eligibleIds) {
       const data =
         config.timestampField === 'shippedAt'
-          ? { status: config.toStatus, shippedAt: new Date() }
-          : { status: config.toStatus, completedAt: new Date() };
+          ? { status: config.toStatus, shippedAt: now }
+          : { status: config.toStatus, completedAt: now };
       const res = await tx.order.updateMany({
-        where: { id: { in: eligibleIds }, status: config.fromStatus },
+        where: { id, status: config.fromStatus },
         data,
       });
-      updatedCount = res.count;
+      if (res.count === 1) {
+        succeededSet.add(id);
+      }
     }
 
-    // SQLite 交互式事务在 Prisma 内串行执行，正常路径 updatedCount === eligibleIds.length；
-    // 防御分支：若写入期间出现并发改动导致命中数不一致，重新读取事务内最新状态归类，保证明细准确
-    let statusMap = snapshotMap;
-    if (updatedCount !== eligibleIds.length) {
+    // ③ 未成功或原本不符合条件的 ID 在更新后重读事务内最新状态，生成中文跳过原因
+    const failedIds = uniqueIds.filter((id) => !succeededSet.has(id));
+    const statusMap = new Map<number, string>();
+    if (failedIds.length > 0) {
       const fresh = await tx.order.findMany({
-        where: { id: { in: uniqueIds } },
+        where: { id: { in: failedIds } },
         select: { id: true, status: true },
       });
-      statusMap = new Map<number, string>(fresh.map((row) => [row.id, row.status]));
+      for (const row of fresh) {
+        statusMap.set(row.id, row.status);
+      }
     }
 
-    const succeededSet = new Set<number>(
-      updatedCount === eligibleIds.length
-        ? eligibleIds
-        : eligibleIds.filter((id) => statusMap.get(id) === config.toStatus),
-    );
-
-    // ③ failed 按去重后请求 ID 顺序输出，逐项写明当前状态名与所需状态名
+    // failed 按去重后请求 ID 顺序输出，逐项写明当前状态名与所需状态名
     const failed: Array<{ id: number; reason: string }> = [];
     for (const id of uniqueIds) {
       if (succeededSet.has(id)) continue;
@@ -158,7 +159,7 @@ async function runOrderTransitionBatch(
       skippedCount: failed.length,
       failed,
     };
-  }, { maxWait: 15000, timeout: 20000 });
+  }, TX_OPTIONS);
 }
 
 export async function batchShipOrders(

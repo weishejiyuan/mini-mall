@@ -11,7 +11,7 @@ Mini Mall 是一个基于 Next.js App Router + SQLite/Prisma 的微型电商全�
 | TypeScript | `^5` | 类型检查与开发 |
 | TailwindCSS + `@tailwindcss/postcss` | `^4` | 通过 PostCSS 接入，`app/globals.css` 使用 `@import "tailwindcss";` |
 | Prisma / `@prisma/client` | `5.22.0`（精确锁定，不带 `^`） | SQLite ORM（本地文件 `prisma/dev.db`） |
-| Node.js | 建议 `26.x`（最低 `20.9.0`） | 种子脚本与业务测试直接由 Node 原生执行 TypeScript，无需 ts-node/tsx |
+| Node.js | 建议 `26.x`（最低 `22.18`） | 脚本直接用 Node 原生类型剥离执行 `.ts`，需 Node ≥22.18（23.6+ 已默认启用；推荐 `26.x`），无需 ts-node/tsx |
 | 包管理器与测试工具 | `npm` + Node 内置 `node:test` + 全局 `agent-browser` | **零第三方测试框架依赖**（不引入 Playwright / Puppeteer / Vitest / Jest） |
 
 锁精确小版本 `5.22.0` 是为了避免 Prisma 大版本升级带来的引擎/配置不兼容；`5.22.0` 已实测适配 Node 26 与 SQLite。
