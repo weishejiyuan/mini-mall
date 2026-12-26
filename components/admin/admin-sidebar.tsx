@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { logoutAction } from '@/app/actions/auth';
 
 export function AdminSidebar({
   username,
@@ -74,6 +75,16 @@ export function AdminSidebar({
           <div className="admin-user-name">{username}</div>
           <div className="admin-user-role">管理员</div>
         </div>
+        <form action={logoutAction} className="admin-user-logout-form">
+          <button
+            type="submit"
+            className="admin-logout-btn"
+            data-testid="admin-logout-button"
+            title="退出管理员登录"
+          >
+            退出
+          </button>
+        </form>
       </div>
     </aside>
   );

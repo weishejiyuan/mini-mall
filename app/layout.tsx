@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <body>
         <ToastProvider>{children}</ToastProvider>
         {process.env.NODE_ENV === 'development' ? <DevPresence /> : null}

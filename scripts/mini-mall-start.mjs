@@ -77,6 +77,10 @@ async function waitReady(timeoutMs) {
   return false;
 }
 
+function psQuote(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
 async function main() {
   const nextBin = path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
   if (!fs.existsSync(nextBin)) {
@@ -93,27 +97,41 @@ async function main() {
   const logDir = path.join(root, '.scratch');
   fs.mkdirSync(logDir, { recursive: true });
   const logPath = path.join(logDir, 'dev-server.log');
-  const logFd = fs.openSync(logPath, 'a');
-  fs.writeSync(logFd, `\n[${new Date().toISOString()}] launcher(${mode}) starting next dev\n`);
+  const errPath = path.join(logDir, 'dev-server.err.log');
+  const pidPath = path.join(logDir, 'dev-server.pid');
 
-  const dev = spawn(process.execPath, [nextBin, 'dev'], {
-    cwd: root,
-    detached: true,
-    windowsHide: true,
-    stdio: ['ignore', logFd, logFd],
-    env: { ...process.env, MINI_MALL_AUTOSTOP: '1' },
+  // 通过 PowerShell Start-Process -WindowStyle Hidden 在后台隐藏启动 next dev。
+  // 直接 spawn 即使带 detached + windowsHide，Next 的服务进程仍会弹出一个可见的
+  // "next-server (v16.5.3)" 黑框；改用 Start-Process 隐藏窗口后不会残留黑框。
+  const psCommand = [
+    `$env:MINI_MALL_AUTOSTOP = '1'`,
+    `$p = Start-Process -FilePath ${psQuote(process.execPath)} -ArgumentList ${psQuote(`"${nextBin}" dev`)} -WorkingDirectory ${psQuote(root)} -WindowStyle Hidden -RedirectStandardOutput ${psQuote(logPath)} -RedirectStandardError ${psQuote(errPath)} -PassThru`,
+    `$p.Id | Set-Content -Path ${psQuote(pidPath)} -Encoding ascii`,
+  ].join('; ');
+
+  const starter = spawn(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psCommand],
+    {
+      cwd: root,
+      stdio: 'ignore',
+      windowsHide: true,
+      env: { ...process.env, MINI_MALL_AUTOSTOP: '1' },
+    },
+  );
+  const starterCode = await new Promise((resolve) => {
+    starter.once('exit', (code) => resolve(code ?? 0));
+    starter.once('error', () => resolve(-1));
   });
-  let exited = false;
-  dev.once('exit', () => {
-    exited = true;
-  });
-  dev.unref();
-  fs.closeSync(logFd);
+  if (starterCode !== 0) {
+    console.error(`启动失败：无法在后台启动开发服务器（PowerShell 退出码 ${starterCode}）。`);
+    process.exit(1);
+  }
 
   console.log('正在后台启动 Mini Mall 开发服务器，请稍候 ...');
   const ready = await waitReady(90_000);
-  if (!ready || exited) {
-    console.error(`启动失败：开发服务器未就绪（${exited ? '进程已提前退出' : '90 秒超时'}），日志见 ${logPath}`);
+  if (!ready) {
+    console.error(`启动失败：开发服务器未就绪（90 秒超时），日志见 ${logPath}`);
     process.exit(1);
   }
 

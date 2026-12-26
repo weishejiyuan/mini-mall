@@ -94,7 +94,18 @@
 
 .admin-back-link {
   margin-top: 10px;
-  border: 1px solid rgba(254, 215, 170, 0.22);
+  justify-content: center;
+  background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);
+  border: 1px solid rgba(255, 247, 237, 0.65);
+  color: #7c2d12;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+}
+
+.admin-back-link:hover {
+  background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+  border-color: #fff7ed;
+  color: #431407;
 }
 
 .admin-user-card {
@@ -123,6 +134,33 @@
 
 .admin-user-meta {
   min-width: 0;
+  flex: 1;
+}
+
+.admin-user-logout-form {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+}
+
+.admin-logout-btn {
+  border: 1px solid rgba(254, 215, 170, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fed7aa;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-logout-btn:hover {
+  background: #fb923c;
+  border-color: #fb923c;
+  color: #ffffff;
 }
 
 .admin-user-name {

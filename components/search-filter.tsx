@@ -26,7 +26,8 @@ export function SearchFilter({
 
   function pushWith(overrides: Partial<{ q: string; categoryId: number | null; sort: ProductSort }>) {
     const next = {
-      q: overrides.q !== undefined ? overrides.q : q,
+      // 以输入框当前内容为准：清空关键词后点分类/排序/「全部」时不会把旧的 q 带回来
+      q: overrides.q !== undefined ? overrides.q : keyword.trim(),
       categoryId: overrides.categoryId !== undefined ? overrides.categoryId : categoryId,
       sort: overrides.sort !== undefined ? overrides.sort : sort,
     };
