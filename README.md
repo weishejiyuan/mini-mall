@@ -501,3 +501,15 @@ npm run build
 - 交付模式 `--leave-dev`：仅在 100% 通过后关闭测试浏览器、恢复出厂数据库并重新启动常驻开发服务器供直接浏览。
 
 此外，`scripts/verify-ticket-01.mjs`～`scripts/verify-ticket-07.mjs` 保留了各子票的独立浏览器验收切片，均支持 `--slice=all --url=http://localhost:<端口>`。原 6 模块手动点击剧本备查路径为 `.scratch/efforts/mini-mall/issues/07-acceptance-playbook.md`（`.scratch/` 被 `.gitignore` 忽略，仅在含该本地工作记录的环境存在，全新 clone 仓库可能没有该文件，但不影响任何自动化测试）。
+
+## LICENSE（MIT）
+
+本项目采用 MIT License 开源。
+
+核心条款：
+
+- 允许：商业使用、分发、修改、私有使用
+- 要求：在软件及其所有副本中保留版权声明和许可证声明
+- 不提供：任何明示或暗示的担保（包括对适销性和特定用途适用性的暗示担保）
+
+完整文本请参阅仓库根目录的 `LICENSE` 文件。
