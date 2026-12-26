@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/toast';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import type { AdminCategoryWithCount } from '@/lib/dal/admin';
 
 export function CategoryRow({ category }: { category: AdminCategoryWithCount }) {
@@ -97,6 +98,8 @@ export function CategoryRow({ category }: { category: AdminCategoryWithCount }) 
         <span data-testid="category-product-count">{category.productCount}</span>
       </td>
       <td data-label="操作">
+        <div className={`category-row-action-anchor${isPending ? ' is-pending' : ''}`}>
+        {isPending ? <LoadingOverlay /> : null}
         {editing ? (
           <div className="admin-row-actions">
             <button
@@ -142,6 +145,7 @@ export function CategoryRow({ category }: { category: AdminCategoryWithCount }) 
             </button>
           </div>
         )}
+        </div>
       </td>
     </tr>
   );

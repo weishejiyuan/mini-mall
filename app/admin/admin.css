@@ -660,10 +660,15 @@ textarea.admin-input {
     white-space: nowrap;
   }
 
+  .admin-brand-row {
+    flex-shrink: 0;
+  }
+
   .admin-brand {
     font-size: 16px;
     padding: 6px 4px;
     flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .admin-nav-subtitle,
@@ -788,6 +793,27 @@ textarea.admin-input {
 .category-create-card {
   margin-bottom: 16px;
   position: relative;
+  overflow: hidden;
+}
+
+.category-create-card .load-cover {
+  border-radius: 20px;
+}
+
+.category-row-action-anchor {
+  position: relative;
+  min-width: 0;
+  border-radius: 12px;
+}
+
+.category-row-action-anchor.is-pending {
+  min-height: 96px;
+  min-width: 220px;
+}
+
+.category-row-action-anchor .load-cover {
+  border-radius: 12px;
+  z-index: 30;
 }
 
 .category-create-form {
@@ -1153,7 +1179,6 @@ textarea.admin-input {
   inset: 0;
   background: rgba(67, 20, 7, 0.42);
   backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
   z-index: 400;
   display: flex;
   align-items: flex-end;

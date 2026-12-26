@@ -156,7 +156,7 @@ export function BatchTableWrapper({ children }: { children: ReactNode }) {
       <div className="batch-table-scroll">
         {children}
       </div>
-      {isPending ? <LoadingOverlay text="正在处理批量操作，请稍候…" /> : null}
+      {isPending ? <LoadingOverlay /> : null}
     </div>
   );
 }
