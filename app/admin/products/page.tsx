@@ -6,6 +6,7 @@ import { formatPrice } from '@/lib/format';
 import { listCategories } from '@/lib/dal/products';
 import { listAdminProducts } from '@/lib/dal/admin';
 import { DeleteProductButton } from '@/components/admin/delete-product-button';
+import { ProductShelfButton } from '@/components/admin/product-shelf-button';
 import {
   BatchSelectionProvider,
   BatchRowCheckbox,
@@ -134,6 +135,11 @@ export default async function AdminProductsPage({
                   </td>
                   <td data-label="操作">
                     <div className="admin-row-actions">
+                      <ProductShelfButton
+                        id={product.id}
+                        name={product.name}
+                        isActive={product.isActive}
+                      />
                       <Link
                         href={`/admin/products/${product.id}/edit`}
                         className="admin-btn-sm admin-btn-edit"

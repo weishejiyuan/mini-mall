@@ -451,6 +451,25 @@
   z-index: 30;
 }
 
+.product-shelf-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: 10px;
+}
+
+.product-shelf-anchor.is-pending {
+  min-width: 150px;
+  min-height: 88px;
+}
+
+.product-shelf-anchor .load-cover {
+  border-radius: 10px;
+  z-index: 30;
+}
+
 .admin-btn-sm {
   display: inline-flex;
   align-items: center;

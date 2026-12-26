@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ToastProvider } from '@/components/ui/toast';
+import { DevPresence } from '@/components/dev-presence';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({
     <html lang="zh-CN">
       <body>
         <ToastProvider>{children}</ToastProvider>
+        {process.env.NODE_ENV === 'development' ? <DevPresence /> : null}
       </body>
     </html>
   );
