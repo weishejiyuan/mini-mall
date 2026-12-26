@@ -145,6 +145,37 @@ async function module1(H) {
     return 'zzzz 触发「没找到相关商品」，点击「清空筛选看全部」恢复 12 件';
   });
 
+  await check('01', '1.3c 搜索无结果后清空关键词：点「搜索」/「全部」恢复 12 件，切换分类按当前输入框筛选', () => {
+    const qWaterCup = JSON.stringify('水杯');
+    open(buyerS, '/', "document.querySelectorAll('[data-testid=\"product-card\"]').length === 12");
+    fill(buyerS, '[data-testid="search-input"]', '水杯');
+    clickAndWait(buyerS, '[data-testid="search-submit"]', `new URL(location.href).searchParams.get('q') === ${qWaterCup} && Boolean(document.querySelector('[data-testid="status-card-empty"]'))`, '搜索水杯进入空状态');
+    assert.equal(evalJs(buyerS, "document.querySelectorAll('[data-testid=\"product-card\"]').length"), 0);
+
+    fill(buyerS, '[data-testid="search-input"]', '');
+    clickAndWait(buyerS, '[data-testid="search-submit"]', `location.pathname === '/' && location.search === '' && document.querySelectorAll('[data-testid="product-card"]').length === 12`, '清空关键词后再点搜索恢复 12 件');
+    assert.equal(evalJs(buyerS, "document.querySelector('[data-testid=\"search-input\"]').value"), '', '恢复后搜索框应为空');
+
+    open(buyerS, '/', "document.querySelectorAll('[data-testid=\"product-card\"]').length === 12");
+    fill(buyerS, '[data-testid="search-input"]', '水杯');
+    clickAndWait(buyerS, '[data-testid="search-submit"]', `new URL(location.href).searchParams.get('q') === ${qWaterCup} && Boolean(document.querySelector('[data-testid="status-card-empty"]'))`, '搜索水杯再次进入空状态');
+    fill(buyerS, '[data-testid="search-input"]', '');
+    clickAndWait(buyerS, '[data-testid="category-pill"][data-category-id="all"]', `location.pathname === '/' && location.search === '' && document.querySelectorAll('[data-testid="product-card"]').length === 12`, '清空关键词后点全部恢复 12 件');
+
+    open(buyerS, '/', "document.querySelectorAll('[data-testid=\"product-card\"]').length === 12");
+    fill(buyerS, '[data-testid="search-input"]', '水杯');
+    clickAndWait(buyerS, '[data-testid="search-submit"]', `new URL(location.href).searchParams.get('q') === ${qWaterCup} && Boolean(document.querySelector('[data-testid="status-card-empty"]'))`, '搜索水杯第三次进入空状态');
+    fill(buyerS, '[data-testid="search-input"]', '');
+    clickAndWait(buyerS, `[data-testid="category-pill"][data-category-id="${ids.catDigitalId}"]`, `new URL(location.href).searchParams.get('category') === '${ids.catDigitalId}' && !new URL(location.href).searchParams.get('q') && document.querySelectorAll('[data-testid="product-card"]').length > 0`, '清空关键词后切分类仅保留分类');
+    const catOnly = evalJs(buyerS, `({
+      allMatch: Array.from(document.querySelectorAll('[data-testid="product-card"]')).every(c => c.textContent.includes('数码配件')),
+      input: document.querySelector('[data-testid="search-input"]').value,
+      activePill: document.querySelector('[data-testid="category-pill"].active')?.textContent.trim(),
+    })`);
+    assert.ok(catOnly.allMatch && catOnly.input === '' && catOnly.activePill === '数码配件', `切分类后结果=${JSON.stringify(catOnly)}`);
+    return '清空关键词后点「搜索」/「全部」恢复 12 件，点「数码配件」仅保留 category 且全部匹配';
+  });
+
   const regName = `买家${String(Date.now()).slice(-6)}`;
 
   await check('01', '1.4 现场注册：密码不一致警示卡 → 改对后自动登录跳首页并显示用户名', () => {
