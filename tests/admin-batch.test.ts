@@ -104,11 +104,19 @@ before(async () => {
 
 after(async () => {
   if (prisma) await prisma.$disconnect();
+  const { prisma: servicePrisma } = await import('../lib/prisma.ts');
+  await servicePrisma.$disconnect();
   for (const suffix of ['', '-journal', '-wal', '-shm']) {
-    try {
-      fs.rmSync(dbFile + suffix, { force: true });
-    } catch {
-      // 忽略临时文件清理偶发失败
+    const target = dbFile + suffix;
+    if (!fs.existsSync(target)) continue;
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      try {
+        fs.rmSync(target, { force: true });
+        break;
+      } catch {
+        if (attempt < 6) await new Promise((resolve) => setTimeout(resolve, 300));
+        else console.warn(`临时测试库清理未完成：${target}`);
+      }
     }
   }
 });
