@@ -8,6 +8,7 @@ import {
   payOrderAction,
 } from '@/app/actions/order';
 import { useToast } from '@/components/ui/toast';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import { formatPrice } from '@/lib/format';
 
 export function OrderActions({
@@ -43,8 +44,9 @@ export function OrderActions({
     return (
       <div
         data-testid="order-actions"
-        style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 20 }}
+        style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 20, minHeight: isPending ? 120 : undefined, borderRadius: 14 }}
       >
+        {isPending ? <LoadingOverlay /> : null}
         <button
           type="button"
           className="btn btn-primary"
@@ -97,7 +99,8 @@ export function OrderActions({
 
   if (status === 'SHIPPED') {
     return (
-      <div data-testid="order-actions" style={{ marginTop: 20 }}>
+      <div data-testid="order-actions" style={{ position: 'relative', marginTop: 20, minHeight: isPending ? 100 : undefined, borderRadius: 14 }}>
+        {isPending ? <LoadingOverlay /> : null}
         <button
           type="button"
           className="btn btn-primary"

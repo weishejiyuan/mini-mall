@@ -10,6 +10,7 @@ import {
 import { formatPrice } from '@/lib/format';
 import { ProductImage } from '@/components/product-image';
 import { useToast } from '@/components/ui/toast';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 import styles from './cart.module.css';
 
 export type CartClientRow = {
@@ -130,6 +131,7 @@ export function CartClient({
 
   return (
     <div className={styles.layout} data-testid="cart-layout">
+      {isPending ? <LoadingOverlay /> : null}
       <section className={styles.list} aria-label="购物车商品列表">
         {items.map((item) => {
           const inactive = !item.product.isActive;
@@ -310,7 +312,7 @@ export function CartClient({
               disabled={isPending}
               data-testid="cart-submit"
             >
-              {isPending ? '处理中…' : '提交订单'}
+              提交订单
             </button>
           </div>
         </form>

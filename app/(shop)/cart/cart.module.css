@@ -19,10 +19,15 @@
 }
 
 .layout {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   gap: 22px;
   align-items: start;
+}
+
+.layout > [data-testid='loading-overlay'] {
+  border-radius: 20px;
 }
 
 .list {

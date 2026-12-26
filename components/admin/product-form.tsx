@@ -103,7 +103,7 @@ export function ProductForm({
       </div>
 
       <div className="admin-form-card" data-testid="product-form-card">
-        {isPending ? <LoadingOverlay text="正在保存，请稍候…" /> : null}
+        {isPending ? <LoadingOverlay /> : null}
 
         <div className="admin-form-head">
           <h1>{mode === 'new' ? '新建商品' : '编辑商品'}</h1>
@@ -280,7 +280,7 @@ export function ProductForm({
               disabled={isPending}
               data-testid="product-submit"
             >
-              {isPending ? '正在保存…' : mode === 'edit' ? '保存' : '创建商品'}
+              {mode === 'edit' ? '保存' : '创建商品'}
             </button>
             <Link href="/admin/products" className="btn btn-outline">
               取消 / 返回

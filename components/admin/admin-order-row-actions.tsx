@@ -42,7 +42,7 @@ export function AdminOrderRowActions({ orderId, status }: { orderId: number; sta
         >
           发货
         </button>
-        {pendingAction ? <LoadingOverlay text="正在处理…" /> : null}
+        {pendingAction ? <LoadingOverlay /> : null}
       </div>
     );
   }
@@ -60,7 +60,7 @@ export function AdminOrderRowActions({ orderId, status }: { orderId: number; sta
         >
           标记完成
         </button>
-        {pendingAction ? <LoadingOverlay text="正在处理…" /> : null}
+        {pendingAction ? <LoadingOverlay /> : null}
       </div>
     );
   }

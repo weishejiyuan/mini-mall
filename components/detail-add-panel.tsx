@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { addToCartAction } from '@/app/actions/cart';
 import { useToast } from '@/components/ui/toast';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 
 export function DetailAddPanel({
   productId,
@@ -87,7 +88,8 @@ export function DetailAddPanel({
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div style={{ position: 'relative', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', minHeight: isPending ? 88 : undefined, borderRadius: 14 }}>
+        {isPending ? <LoadingOverlay /> : null}
         <button
           type="button"
           className="btn btn-primary"
@@ -95,7 +97,7 @@ export function DetailAddPanel({
           data-testid="detail-add"
           onClick={handleAdd}
         >
-          {isPending && !buyDisabled ? '加入中…' : buttonLabel}
+          {buttonLabel}
         </button>
       </div>
     </>

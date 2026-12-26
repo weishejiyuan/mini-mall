@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/toast';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
 
 export function CategoryCreateForm() {
   const router = useRouter();
@@ -42,6 +43,7 @@ export function CategoryCreateForm() {
 
   return (
     <section className="card-panel category-create-card" data-testid="category-create-card">
+      {isPending ? <LoadingOverlay /> : null}
       <form className="category-create-form" onSubmit={handleSubmit}>
         <div className="category-create-field">
           <label htmlFor="new-category-name" className="category-create-label">新增分类</label>
